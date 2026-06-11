@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoVenda Londrina - Protótipo Agrinho</title>
+    <style>
+        :root {
+            --verde-escuro: #2e7d32;
+            --verde-claro: #4caf50;
+            --laranja: #ff9800;
+            --cinza-fundo: #f5f5f5;
+            --branco: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--cinza-fundo);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Simulador de Tela de Celular */
+        .smartphone-container {
+            width: 360px;
+            height: 640px;
+            background: var(--branco);
+            border: 12px solid #333;
+            border-radius: 36px;
+            box-shadow: 0px 10px 25px rgba(0,0,0,0.2);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Topo do App */
+        .app-header {
+            background-color: var(--verde-escuro);
+            color: var(--branco);
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .app-header span {
+            display: block;
+            font-size: 0.75rem;
+            color: #c8e6c9;
+            font-weight: normal;
+        }
+
+        /* Conteúdo das Telas */
+        .app-content {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+        }
+
+        .screen {
+            display: none;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--verde-claro);
+            padding-bottom: 5px;
+        }
+
+        /* Formulários (Tela Produtor) */
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: #666;
+            margin-bottom: 4px;
+            font-weight: 600;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            background-color: var(--verde-claro);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+        }
+
+        button:hover {
+            background-color: var(--verde-escuro);
+        }
+
+        /* Cards de Produtos (Tela Comprador) */
+        .product-card {
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .product-title {
+            font-weight: bold;
+            color: var(--verde-escuro);
+            font-size: 1rem;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .product-meta {
+            font-size: 0.8rem;
+            color: #777;
+            margin: 4px 0;
+        }
+
+        .product-price {
+            font-weight: bold;
+            color: var(--laranja);
+            margin-top: 5px;
+        }
+
+        .btn-buy {
+            background-color: var(--laranja);
+            padding: 6px;
+            font-size: 0.85rem;
+            margin-top: 8px;
+        }
+
+        /* Barra de Navegação Inferior */
+        .app-nav {
+            height: 55px;
+            background-color: #fff;
+            border-top: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .nav-item {
+            font-size: 0.75rem;
+            color: #777;
+            cursor: pointer;
+            text-align: center;
+            flex: 1;
+            padding: 5px 0;
+        }
+
+        .nav-item.active {
+            color: var(--verde-escuro);
+            font-weight: bold;
+        }
+
+        /* Alerta de Sucesso */
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 15px;
+            font-size: 0.85rem;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="smartphone-container">
+        
+        <div class="app-header">
+            EcoVenda Londrina
+            <span>Cinturão Verde Inteligente • Agrinho 2026</span>
+        </div>
+
+        <div class="app-content">
+            
+            <div id="successAlert" class="alert-success">Ação realizada com sucesso!</div>
+
+            <div id="screenProdutor" class="screen active">
+                <h2>Área do Produtor Rural</h2>
+                <form id="formCadastro">
+                    <div class="form-group">
+                        <label for="produtorNome">Seu Nome / Sítio:</label>
+                        <input type="text" id="produtorNome" placeholder="Ex: Sítio São José" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="produtorDistrito">Distrito de Londrina:</label>
+                        <select id="produtorDistrito" required>
+                            <option value="Warta">Warta</option>
+                            <option value="Maravilha">Maravilha</option>
+                            <option value="Espírito Santo">Espírito Santo</option>
+                            <option value="Guaravera">Guaravera</option>
+                            <option value="Sede (Perímetro Urbano)">Sede (Perímetro Urbano)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="produtoTipo">Item Disponível:</label>
+                        <select id="produtoTipo" required>
+                            <option value="Alface Crespa (Caixa c/ 12 un)">Alface Crespa (Caixa c/ 12 un)</option>
+                            <option value="Tomate Italiano (Caixa 20kg)">Tomate Italiano (Caixa 20kg)</option>
+                            <option value="Cheiro-Verde (Maço c/ 10 un)">Cheiro-Verde (Maço c/ 10 un)</option>
+                            <option value="Repolho Verde (Saco 15kg)">Repolho Verde (Saco 15kg)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="produtoQtd">Quantidade para Venda imediata:</label>
+                        <input type="number" id="produtoQtd" placeholder="Ex: 10" min="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="produtoPreco">Preço Unitário (R$):</label>
+                        <input type="number" id="produtoPreco" placeholder="Ex: 25.00" step="0.01" required>
+                    </div>
+                    <button type="submit">Ofertar Alimento e Evitar Desperdício</button>
+                </form>
+            </div>
+
+            <div id="screenComprador" class="screen">
+                <h2>Hortifrúti Disponível em Londrina</h2>
+                <p style="font-size: 0.75rem; color: #666; margin-bottom: 10px;">Compre direto do produtor. Rota curta = menos CO₂.</p>
+                
+                <div id="listaProdutos">
+                    <div class="product-card">
+                        <div class="product-title">Alface Crespa (Caixa c/ 12 un) <span>Disponível</span></div>
+                        <div class="product-meta">Origem: Chácara Silva - Distrito da Warta</div>
+                        <div class="product-meta">Quantidade disponível: 15 caixas</div>
+                        <div class="product-price">R$ 20,00 / cx</div>
+                        <button class="btn-buy" onclick="comprarItem(this)">Reservar Direto do Campo</button>
+                    </div>
+                    <div class="product-card">
+                        <div class="product-title">Tomate Italiano (Caixa 20kg) <span>Disponível</span></div>
+                        <div class="product-meta">Origem: Sítio Sol Nascente - Distrito de Maravilha</div>
+                        <div class="product-meta">Quantidade disponível: 8 caixas</div>
+                        <div class="product-price">R$ 65,00 / cx</div>
+                        <button class="btn-buy" onclick="comprarItem(this)">Reservar Direto do Campo</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="app-nav">
+            <div id="navProdutor" class="nav-item active" onclick="mudarTela('produtor')">
+                👨‍🌾<br>Vender (Produtor)
+            </div>
+            <div id="navComprador" class="nav-item" onclick="mudarTela('comprador')">
+                🛒<br>Comprar (Mercado/Feira)
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Função para alternar as telas do aplicativo
+        function mudarTela(tela) {
+            document.getElementById('screenProdutor').classList.remove('active');
+            document.getElementById('screenComprador').classList.remove('active');
+            document.getElementById('navProdutor').classList.remove('active');
+            document.getElementById('navComprador').classList.remove('active');
+
+            if(tela === 'produtor') {
+                document.getElementById('screenProdutor').classList.add('active');
+                document.getElementById('navProdutor').classList.add('active');
+            } else if(tela === 'comprador') {
+                document.getElementById('screenComprador').classList.add('active');
+                document.getElementById('navComprador').classList.add('active');
+            }
+        }
+
+        // Lógica de envio do formulário do produtor (Simulação de Banco de Dados)
+        document.getElementById('formCadastro').addEventListener('submit', function(e) {
+            e.preventDefault(); // Impede a página de recarregar
+
+            // Coleta os valores digitados pelo usuário
+            const nome = document.getElementById('produtorNome').value;
+            const distrito = document.getElementById('produtorDistrito').value;
+            const produto = document.getElementById('produtoTipo').value;
+            const qtd = document.getElementById('produtoQtd').value;
+            const preco = parseFloat(document.getElementById('produtoPreco').value).toFixed(2);
+
+            // Cria o HTML do novo card de produto
+            const novoCard = document.createElement('div');
+            novoCard.className = 'product-card';
+            novoCard.innerHTML = `
+                <div class="product-title">${produto} <span>Disponível</span></div>
+                <div class="product-meta">Origem: ${nome} - Distrito de ${distrito}</div>
+                <div class="product-meta">Quantidade disponível: ${qtd} un.</div>
+                <div class="product-price">R$ ${preco} / un</div>
+                <button class="btn-buy" onclick="comprarItem(this)">Reservar Direto do Campo</button>
+            `;
+
+            // Adiciona o novo card no topo da lista de compras
+            const lista = document.getElementById('listaProdutos');
+            lista.insertBefore(novoCard, lista.firstChild);
+
+            // Reseta o formulário
+            document.getElementById('formCadastro').reset();
+
+            // Mostra o alerta de sucesso na tela
+            mostrarAlerta("Produto ofertado com sucesso! Já está visível na cidade.");
+            
+            // Redireciona para a tela do comprador após 1.5 segundos para mostrar o resultado
+            setTimeout(() => {
+                mudarTela('comprador');
+            }, 1500);
+        });
+
+        // Função para simular a compra/reserva
+        function comprarItem(botao) {
+            const card = botao.parentElement;
+            botao.style.backgroundColor = "#777";
+            botao.innerText = "✓ Reservado (Contato enviado)";
+            botao.disabled = true;
+            card.style.opacity = "0.7";
+            
+            mostrarAlerta("Reserva concluída! Logística inteligente calculando rota curta.");
+        }
+
+        // Função auxiliar para exibir notificações temporárias no topo do app
+        function mostrarAlerta(mensagem) {
+            const alerta = document.getElementById('successAlert');
+            alerta.innerText = mensaje = mensagem;
+            alerta.style.display = 'block';
+            setTimeout(() => {
+                alerta.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
